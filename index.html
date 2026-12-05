@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuizMaster Pro — لعبة الأسئلة التنافسية</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <script type="module" src="firebase.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div id="app">
+
+    <!-- شاشة التحميل -->
+    <section id="screen-loading" class="screen active">
+      <div class="loader">
+        <div class="loader-ring"></div>
+        <h1 class="logo">QuizMaster<span>Pro</span></h1>
+        <p>جاري التحميل...</p>
+      </div>
+    </section>
+
+    <!-- شاشة الدخول -->
+    <section id="screen-auth" class="screen">
+      <div class="auth-card glass">
+        <h1 class="logo">QuizMaster<span>Pro</span></h1>
+        <p class="subtitle">تحدَّ نفسك — وسيطر على قائمة المتصدرين</p>
+
+        <div id="auth-error" class="error hidden"></div>
+
+        <button id="btn-google" class="btn btn-google">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          متابعة باستخدام Google
+        </button>
+
+        <div class="divider"><span>أو</span></div>
+
+        <form id="email-form" class="form">
+          <input type="email" id="email" placeholder="البريد الإلكتروني" required>
+          <input type="password" id="password" placeholder="كلمة المرور" required minlength="6">
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="btn-login">تسجيل الدخول</button>
+            <button type="button" class="btn btn-ghost" id="btn-signup">حساب جديد</button>
+          </div>
+        </form>
+
+        <button id="btn-guest" class="link-btn">الدخول كضيف</button>
+      </div>
+    </section>
+
+    <!-- القائمة الرئيسية -->
+    <section id="screen-menu" class="screen">
+      <header class="topbar glass">
+        <div class="user-info">
+          <img id="user-avatar" class="avatar" src="" alt="">
+          <div>
+            <strong id="user-name">لاعب</strong>
+            <small id="user-level">المستوى 1</small>
+          </div>
+        </div>
+        <div class="user-stats">
+          <div class="stat"><span id="stat-coins">🪙 0</span><small>عملات</small></div>
+          <div class="stat"><span id="stat-streak">🔥 0</span><small>سلسلة</small></div>
+        </div>
+        <button id="btn-logout" class="btn-icon" title="خروج">⏻</button>
+      </header>
+
+      <div class="menu-grid">
+        <h2 class="section-title">اختر طور اللعب</h2>
+        <div class="modes">
+          <button class="mode-card" data-mode="quick">
+            <span class="mode-icon">⚡</span>
+            <h3>سريع</h3>
+            <p>10 أسئلة عشوائية</p>
+          </button>
+          <button class="mode-card" data-mode="timeattack">
+            <span class="mode-icon">⏱️</span>
+            <h3>تحدي الوقت</h3>
+            <p>60 ثانية لأعلى نتيجة</p>
+          </button>
+          <button class="mode-card" data-mode="survival">
+            <span class="mode-icon">💀</span>
+            <h3>البقاء</h3>
+            <p>3 أرواح — كم تصمد؟</p>
+          </button>
+          <button class="mode-card" data-mode="daily">
+            <span class="mode-icon">🎯</span>
+            <h3>التحدي اليومي</h3>
+            <p>مكافآت مضاعفة</p>
+          </button>
+          <button class="mode-card" data-mode="category">
+            <span class="mode-icon">📚</span>
+            <h3>حسب الفئة</h3>
+            <p>اختر مجالك المفضل</p>
+          </button>
+          <button class="mode-card" data-mode="pvp">
+            <span class="mode-icon">⚔️</span>
+            <h3>تحدي صديق</h3>
+            <p>مواجهة مباشرة</p>
+          </button>
+        </div>
+
+        <h2 class="section-title">الوصول السريع</h2>
+        <div class="quick-actions">
+          <button id="btn-leaderboard" class="action-tile">🏆<span>المتصدرون</span></button>
+          <button id="btn-profile" class="action-tile">👤<span>ملفي</span></button>
+          <button id="btn-achievements" class="action-tile">🎖️<span>الإنجازات</span></button>
+          <button id="btn-shop" class="action-tile">🛒<span>المتجر</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- اختيار الفئة -->
+    <section id="screen-category" class="screen">
+      <div class="page-header">
+        <button class="btn-icon back-btn" data-back="menu">←</button>
+        <h2>اختر الفئة</h2>
+      </div>
+      <div class="category-grid" id="category-grid"></div>
+    </section>
+
+    <!-- شاشة اللعب -->
+    <section id="screen-game" class="screen">
+      <div class="game-hud">
+        <div class="hud-item"><span id="hud-score">0</span><small>النقاط</small></div>
+        <div class="hud-item hud-center">
+          <div class="progress-bar"><div id="progress-fill"></div></div>
+          <small id="hud-progress">1 / 10</small>
+        </div>
+        <div class="hud-item" id="hud-lives-wrap" style="display:none"><span id="hud-lives">❤️❤️❤️</span><small>الأرواح</small></div>
+        <div class="hud-item" id="hud-timer-wrap"><span id="hud-timer">30</span><small>ثانية</small></div>
+      </div>
+
+      <div class="combo-indicator" id="combo-indicator"></div>
+
+      <div class="question-card glass">
+        <span class="q-category" id="q-category">عام</span>
+        <h2 id="q-text">تحميل السؤال...</h2>
+        <div class="options" id="options"></div>
+      </div>
+
+      <div class="powerups">
+        <button class="powerup" data-power="fifty" title="حذف إجابتين">50/50 <small id="pu-fifty">×2</small></button>
+        <button class="powerup" data-power="freeze" title="تجميد الوقت">❄️ <small id="pu-freeze">×1</small></button>
+        <button class="powerup" data-power="skip" title="تخطي">⏭️ <small id="pu-skip">×1</small></button>
+      </div>
+    </section>
+
+    <!-- النتائج -->
+    <section id="screen-results" class="screen">
+      <div class="results-card glass">
+        <h1 id="res-title">انتهت اللعبة!</h1>
+        <div class="score-display">
+          <span id="res-score">0</span>
+          <small>نقطة</small>
+        </div>
+        <div class="res-stats">
+          <div><strong id="res-correct">0</strong><small>صحيحة</small></div>
+          <div><strong id="res-wrong">0</strong><small>خاطئة</small></div>
+          <div><strong id="res-accuracy">0%</strong><small>دقة</small></div>
+          <div><strong id="res-maxcombo">0</strong><small>أفضل سلسلة</small></div>
+        </div>
+        <div class="res-buttons">
+          <button class="btn btn-primary" id="btn-play-again">العب مجدداً</button>
+          <button class="btn btn-ghost" id="btn-home">القائمة</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- المتصدرون -->
+    <section id="screen-leaderboard" class="screen">
+      <div class="page-header">
+        <button class="btn-icon back-btn" data-back="menu">←</button>
+        <h2>🏆 المتصدرون</h2>
+      </div>
+      <div class="lb-tabs" id="lb-tabs">
+        <button class="tab active" data-lb="quick">سريع</button>
+        <button class="tab" data-lb="timeattack">الوقت</button>
+        <button class="tab" data-lb="survival">البقاء</button>
+      </div>
+      <div class="lb-list" id="lb-list"><p class="muted">جاري التحميل...</p></div>
+    </section>
+
+    <!-- الملف الشخصي -->
+    <section id="screen-profile" class="screen">
+      <div class="page-header">
+        <button class="btn-icon back-btn" data-back="menu">←</button>
+        <h2>👤 ملفي الشخصي</h2>
+      </div>
+      <div class="profile-card glass">
+        <img id="profile-avatar" class="avatar big" src="" alt="">
+        <h3 id="profile-name">لاعب</h3>
+        <p id="profile-email" class="muted"></p>
+        <div class="profile-stats">
+          <div><strong id="p-games">0</strong><small>ألعاب</small></div>
+          <div><strong id="p-score">0</strong><small>مجموع النقاط</small></div>
+          <div><strong id="p-best">0</strong><small>أفضل نتيجة</small></div>
+          <div><strong id="p-rank">-</strong><small>الترتيب</small></div>
+        </div>
+      </div>
+      <h3 class="section-title">آخر الجلسات</h3>
+      <div id="recent-games" class="recent-games"></div>
+    </section>
+
+    <!-- الإنجازات -->
+    <section id="screen-achievements" class="screen">
+      <div class="page-header">
+        <button class="btn-icon back-btn" data-back="menu">←</button>
+        <h2>🎖️ الإنجازات</h2>
+      </div>
+      <div class="achievements-grid" id="achievements-grid"></div>
+    </section>
+
+    <!-- المتجر -->
+    <section id="screen-shop" class="screen">
+      <div class="page-header">
+        <button class="btn-icon back-btn" data-back="menu">←</button>
+        <h2>🛒 المتجر</h2>
+      </div>
+      <div class="shop-grid" id="shop-grid"></div>
+    </section>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+  </div>
+</body>
+</html>
